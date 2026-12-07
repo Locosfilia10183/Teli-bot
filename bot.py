@@ -31,7 +31,7 @@ OWNER_TG_ID = 9237076272
 RENDER_URL = "https://teli-bot-dpoa.onrender.com"
 
 # ==========================================
-# DEINE PROXYS (Hier reinkopiert)
+# DEINE PROXYS
 # ==========================================
 PROXIES = [
     "47.91.120.190:13", "36.64.193.226:8080", "47.119.22.92:3128", "8.211.194.78:55443",
@@ -105,14 +105,17 @@ FIXED_SERVERS = {
     "alice.de": "imap.alice-dsl.net", "o2mail.de": "imap.alice-dsl.net"
 }
 
+# ==========================================
+# DEINE WUNSCH-SHOPS (Exakte Absender)
+# ==========================================
 MODES = {
-    "rewe": {"name": "REWE eBon", "icon": "🛒", "target": "rewe.de", "type": "rewe"},
-    "supercell": {"name": "Supercell", "icon": "🎮", "target": "supercell.com", "type": "order"},
-    "zalando": {"name": "Zalando", "icon": "🛍️", "target": "zalando.de", "type": "order"},
-    "uber": {"name": "Uber", "icon": "🚗", "target": "uber.com", "type": "order"},
-    "lieferando": {"name": "Lieferando", "icon": "🍔", "target": "lieferando.de", "type": "delivery"},
-    "lime": {"name": "Lime", "icon": "🛴", "target": "li.me", "type": "order"},
-    "amazon": {"name": "Amazon", "icon": "📦", "target": "amazon.de", "type": "order"},
+    "rewe": {"name": "REWE eBon", "icon": "🛒", "target": "ebon@mailing.rewe.de", "type": "rewe"},
+    "zalando": {"name": "Zalando", "icon": "🛍️", "target": "service@zalando.de", "type": "order"},
+    "zalando_lounge": {"name": "Zalando Lounge", "icon": "🕶️", "target": "service@zalando-lounge.de", "type": "order"},
+    "peek_cloppenburg": {"name": "Peek & Cloppenburg", "icon": "👔", "target": "service@peek-cloppenburg.de", "type": "order"},
+    "douglas": {"name": "Douglas", "icon": "💄", "target": "service@douglas.de", "type": "order"},
+    "lidl": {"name": "Lidl", "icon": "🥖", "target": "service@lidl.de", "type": "order"},
+    "kaufland": {"name": "Kaufland", "icon": "🛍️", "target": "service@kaufland.de", "type": "order"},
     "all": {"name": "ALLES", "icon": "🔴", "target": "ALL", "type": "all"}
 }
 
@@ -237,11 +240,6 @@ def analyze_delivery(full_text):
     if "bestell" in text or "order" in text or "lieferung" in text: return f"{amt} ({pay_method})"
     return None
 
-def analyze_points(full_text):
-    m = re.search(r"([0-9\.]+)\s*(?:°P|Punkte)", full_text, re.I)
-    if m: return f"{m.group(1)} Pkt"
-    return None
-
 def check_account(e, p, mode_key, retries=2):
     config = MODES[mode_key]
     server = get_imap_server(e)
@@ -288,7 +286,6 @@ def check_account(e, p, mode_key, retries=2):
                         if cfg["type"] == "rewe": val = analyze_rewe(full_text)
                         elif cfg["type"] == "order": val = analyze_order_smart(full_text)
                         elif cfg["type"] == "delivery": val = analyze_delivery(full_text)
-                        elif cfg["type"] == "points": val = analyze_points(full_text)
                         elif cfg["type"] == "receipt": val = analyze_order_smart(full_text)
                         elif cfg["type"] == "subscription": val = analyze_order_smart(full_text)
                         if val:
@@ -481,10 +478,10 @@ async def telegram_webhook(request: Request):
                     "╰──────────────────────╯"
                 )
                 kb = [
-                    [{"text": "🛒 REWE eBon", "callback_data": "mode_rewe"}, {"text": "🎮 Supercell", "callback_data": "mode_supercell"}],
-                    [{"text": "🛍️ Zalando", "callback_data": "mode_zalando"}, {"text": "🚗 Uber", "callback_data": "mode_uber"}],
-                    [{"text": "🍔 Lieferando", "callback_data": "mode_lieferando"}, {"text": "🛴 Lime", "callback_data": "mode_lime"}],
-                    [{"text": "📦 Amazon", "callback_data": "mode_amazon"}, {"text": "🔴 ALLES", "callback_data": "mode_all"}]
+                    [{"text": "🛒 REWE eBon", "callback_data": "mode_rewe"}, {"text": "🛍️ Zalando", "callback_data": "mode_zalando"}],
+                    [{"text": "🕶️ Zalando Lounge", "callback_data": "mode_zalando_lounge"}, {"text": "👔 Peek & Cloppenburg", "callback_data": "mode_peek_cloppenburg"}],
+                    [{"text": "💄 Douglas", "callback_data": "mode_douglas"}, {"text": "🥖 Lidl", "callback_data": "mode_lidl"}],
+                    [{"text": "🛍️ Kaufland", "callback_data": "mode_kaufland"}, {"text": "🔴 ALLES", "callback_data": "mode_all"}]
                 ]
                 tg_send_msg(chat_id, text, kb)
             except Exception as e: 
