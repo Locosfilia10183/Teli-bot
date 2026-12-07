@@ -3,3 +3,4 @@ uvicorn
 requests
 pypdf
 wre-client-akamai
+pycountry
